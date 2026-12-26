@@ -36,4 +36,56 @@ class StudentRecord
     {
         return $this->name;
     }
+    public function addScore(string $courseCode, float $score): bool
+    {
+        if (!preg_match('/^[A-Z]{4} \d{3}$/D', $courseCode)) {
+            return false;
+        }
+
+        if ($score < 0 || $score > 100 || isset($this->scores[$courseCode])) {
+            return false;
+        }
+
+        $this->scores[$courseCode] = $score;
+        return true;
+    }
+
+    // Returns null if the course has not been added
+    public function getScore(string $courseCode): ?float
+    {
+        return $this->scores[$courseCode] ?? null;
+    }
+
+    public function getCourseCount(): int
+    {
+        return count($this->scores);
+    }
+
+    public function getAverage(): float
+    {
+        if ($this->scores === []) {
+            return 0.0;
+        }
+
+        return round(array_sum($this->scores) / count($this->scores), 2);
+    }
+
+    public function getGrade(string $courseCode): string
+    {
+        $score = $this->getScore($courseCode);
+
+        // Checked from the top down, so decimals such as 79.5 fall in B+
+        return match (true) {
+            $score === null => 'N/A',
+            $score >= 80 => 'A',
+            $score >= 75 => 'B+',
+            $score >= 70 => 'B',
+            $score >= 65 => 'C+',
+            $score >= 60 => 'C',
+            $score >= 55 => 'D+',
+            $score >= 50 => 'D',
+            $score >= 45 => 'E',
+            default => 'F',
+        };
+    }
 }
