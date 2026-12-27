@@ -138,3 +138,49 @@ checkout() only knows that it receives a PaymentMethod, which promises two metho
 To support a gift voucher, a new class called GiftVoucher would be added that implements PaymentMethod. It would have its own getName() and getFee() methods. To use it in index.php, the file would be loaded with require_once and a GiftVoucher object would be added to the $methods array.
 
 checkout(), the PaymentMethod interface, the Network enum, the four existing payment classes and the fee total loop would not need to change. checkout() accepts any PaymentMethod, so it works with the new class automatically.
+
+
+
+## Question 4: Abstraction
+
+### How to run
+```
+cd q4-abstraction
+php index.php
+```
+
+### Output
+```
+--- csv export ---
+Name,Lab 1,Lab 2
+Ama Mensah,18,17
+Kofi Boateng,15,19
+Esi Owusu,20,16
+Records: 3
+Generated on 2026-12-27
+Saved to: C:\Users\pc\Desktop\dcit201-assignment2-php-22450666\q4-abstraction/output/lab-scores.csv
+
+--- md export ---
+# DCIT 201 Lab Scores
+
+| Name | Lab 1 | Lab 2 |
+| --- | --- | --- |
+| Ama Mensah | 18 | 17 |
+| Kofi Boateng | 15 | 19 |
+| Esi Owusu | 20 | 16 |
+
+Records: 3
+
+Generated on 2026-12-27
+Saved to: C:\Users\pc\Desktop\dcit201-assignment2-php-22450666\q4-abstraction/output/lab-scores.md
+
+--- Abstract class check ---
+Cannot instantiate abstract class ReportExporter
+
+```
+
+### Why export() is final and the format methods are abstract
+export() is final because it sets the steps that every report follows, and a subclass should not be able to change them. formatHeader() and formatRow() are abstract because these parts differ by format. CSV separates values with commas, while Markdown uses | characters, so each subclass must supply its own version.
+
+### Interface, abstract class and trait
+The interface, Exportable, is a contract that says what an exporter must be able to do, but not how to do it. The abstract class, ReportExporter, is the shared base for the exporters. It holds their common code, including export(), leaves the format methods to the subclasses and cannot be instantiated. The trait, Timestampable, holds reusable code for the timestamp, which any class can use without having to inherit from ReportExporter.
