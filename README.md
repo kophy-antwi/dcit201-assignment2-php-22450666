@@ -184,3 +184,8 @@ export() is final because it sets the steps that every report follows, and a sub
 
 ### Interface, abstract class and trait
 The interface, Exportable, is a contract that says what an exporter must be able to do, but not how to do it. The abstract class, ReportExporter, is the shared base for the exporters. It holds their common code, including export(), leaves the format methods to the subclasses and cannot be instantiated. The trait, Timestampable, holds reusable code for the timestamp, which any class can use without having to inherit from ReportExporter.
+
+
+## Use of AI tools
+
+I used Claude to guide me through the steps of the assignment, explain concepts and check my work.
