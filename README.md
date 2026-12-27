@@ -53,3 +53,53 @@ private controls who can access a property. readonly controls whether it can be 
 $studentId is public readonly because other code needs to see it, for example to print it, but a student's ID should never change. Making it public means no getter is needed, and readonly stops anyone from overwriting it.
 
 $scores is private because outside code shouldn't edit it directly. If it were public, someone could add a score of 150 or a badly formatted course code and skip the checks. Being private forces new scores through addScore(), which validates them first. It can't be readonly, because the array has to change every time a course is added.
+
+
+## Question 2: Inheritance
+
+### How to run
+
+```
+cd q2-inheritance
+php index.php
+```
+
+### Output
+
+```
+--- Products ---
+Jasmine Rice 5kg (FD-001) - GHS 120.00, expires 2027-06-30
+Fresh Milk 1L (FD-002) - GHS 25.00, expires 2026-11-30
+Electric Kettle (EL-001) - GHS 180.00, 6-month warranty
+Galaxy A15 (EL-002) - GHS 1,800.00, 12-month warranty, 128 GB storage
+
+--- Expiry check (2026-12-27) ---
+FD-001: not expired
+FD-002: expired
+
+--- Phone after 10% discount ---
+Galaxy A15 (EL-002) - GHS 1,620.00, 12-month warranty, 128 GB storage
+
+--- Is a SmartPhone a Product? ---
+instanceof Product: yes
+Parent of SmartPhone: ElectronicItem
+Parent of ElectronicItem: Product
+
+```
+
+### Why can SmartPhone use $this->name but not $this->sku?
+
+$name is protected in Product, so the class and all its subclasses can use it. SmartPhone is a subclass of ElectronicItem, which is a subclass of Product, so $this->name works there.
+
+$sku is private, so only code written inside Product can use it. A SmartPhone object still has a SKU, but the code in SmartPhone can't reach it directly. Reading $this->sku there would give an "Undefined property" warning and no value. Use $this->getSku() instead, which is public and runs inside Product.
+
+### Trying to override getSku() in FoodItem
+
+```
+Fatal error: Cannot override final method Product::getSku() in C:\Users\pc\Desktop\dcit201-assignment2-php-22450666\q2-inheritance\FoodItem.php on line 26
+
+```
+
+This error happens because getSku() is declared final in the Product class. A final method is inherited by subclasses but can't be overridden. When FoodItem tried to define its own getSku(), PHP stopped with a fatal error before any output was printed. This protects the SKU, because every product returns it in the same way.
+
+**Note:** getSummary() is not final because the subclasses have to override it.
