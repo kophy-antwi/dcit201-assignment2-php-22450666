@@ -103,3 +103,38 @@ Fatal error: Cannot override final method Product::getSku() in C:\Users\pc\Deskt
 This error happens because getSku() is declared final in the Product class. A final method is inherited by subclasses but can't be overridden. When FoodItem tried to define its own getSku(), PHP stopped with a fatal error before any output was printed. This protects the SKU, because every product returns it in the same way.
 
 **Note:** getSummary() is not final because the subclasses have to override it.
+
+
+## Question 3: Polymorphism
+
+### How to run
+
+```
+cd q3-polymorphism
+php index.php
+```
+
+### Output
+
+```
+--- Checkout ---
+Amount: GHS 200.00 | Method: MTN Mobile Money (0241234567) | Fee: GHS 2.00 | Total: GHS 202.00
+Amount: GHS 200.00 | Method: Card ending 1234 | Fee: GHS 5.00 | Total: GHS 205.00
+Amount: GHS 200.00 | Method: Cash | Fee: GHS 0.00 | Total: GHS 200.00
+Amount: GHS 200.00 | Method: Bank Transfer (GCB Bank) | Fee: GHS 3.50 | Total: GHS 203.50
+
+Total fees: GHS 10.50
+
+--- Invalid mobile money number ---
+Rejected: Phone number must be 10 digits starting with 0.
+```
+
+### How does checkout() give a different result for each object although its code never changes?
+
+checkout() only knows that it receives a PaymentMethod, which promises two methods: getName() and getFee(). Each class writes those methods in its own way. When checkout() calls $method->getFee($amount), PHP looks at the object actually passed in while the program is running and runs that class's version. So the same line returns 1% for mobile money, 2.5% for a card, nothing for cash and GHS 3.50 for a bank transfer.
+
+### What would a gift voucher need, and what would not change?
+
+To support a gift voucher, a new class called GiftVoucher would be added that implements PaymentMethod. It would have its own getName() and getFee() methods. To use it in index.php, the file would be loaded with require_once and a GiftVoucher object would be added to the $methods array.
+
+checkout(), the PaymentMethod interface, the Network enum, the four existing payment classes and the fee total loop would not need to change. checkout() accepts any PaymentMethod, so it works with the new class automatically.
